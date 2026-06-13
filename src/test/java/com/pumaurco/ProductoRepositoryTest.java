@@ -1,6 +1,7 @@
-package com.pumaurco.repository;
+package com.pumaurco;
 
 import com.pumaurco.model.entity.Producto;
+import com.pumaurco.repository.ProductoRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
