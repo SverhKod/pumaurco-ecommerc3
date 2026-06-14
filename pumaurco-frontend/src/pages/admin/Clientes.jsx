@@ -1,6 +1,26 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 
 const Clientes = () => {
+  const [usuarios, setUsuarios] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchUsuarios = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await axios.get('http://localhost:8080/api/usuarios', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setUsuarios(response.data);
+      } catch (error) {
+        console.error("Error al obtener usuarios:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchUsuarios();
+  }, []);
   return (
     <div className="admin-page">
       <h1 className="admin-title">Gestion de Clientes</h1>
@@ -46,14 +66,26 @@ const Clientes = () => {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>Carlos</td>
-                <td>Mendoza</td>
-                <td>12345678</td>
-                <td>Masculino</td>
-                <td>Av. Central 456</td>
-                <td><span className="status-badge success">Activo</span></td>
-              </tr>
+              {loading ? (
+                <tr><td colSpan="6" style={{textAlign: 'center'}}>Cargando usuarios...</td></tr>
+              ) : usuarios.length === 0 ? (
+                <tr><td colSpan="6" style={{textAlign: 'center'}}>No hay usuarios registrados</td></tr>
+              ) : (
+                usuarios.map(usuario => (
+                  <tr key={usuario.id}>
+                    <td>{usuario.nombre}</td>
+                    <td>{usuario.apellido}</td>
+                    <td>-</td> {/* DNI no guardado aún */}
+                    <td>-</td> {/* Género no guardado aún */}
+                    <td>{usuario.email}</td> {/* Mostrar email en lugar de dirección */}
+                    <td>
+                      <span className={`status-badge ${usuario.rol === 'ADMIN' ? 'warning' : 'success'}`}>
+                        {usuario.rol}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

@@ -40,13 +40,18 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
-        );
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
+            );
 
-        String token = jwtService.generateToken(request.getEmail());
-        return ResponseEntity.ok(new LoginResponse(token));
+            Usuario user = usuarioRepository.findByEmail(request.getEmail()).orElseThrow();
+            String token = jwtService.generateToken(request.getEmail());
+            return ResponseEntity.ok(new LoginResponse(token, user.getNombre(), user.getApellido(), user.getRol()));
+        } catch (org.springframework.security.core.AuthenticationException e) {
+            return ResponseEntity.status(401).body("Credenciales inválidas");
+        }
     }
 }
 
@@ -67,8 +72,14 @@ class LoginRequest {
 @Data
 class LoginResponse {
     private String token;
+    private String nombre;
+    private String apellido;
+    private String rol;
 
-    public LoginResponse(String token) {
+    public LoginResponse(String token, String nombre, String apellido, String rol) {
         this.token = token;
+        this.nombre = nombre;
+        this.apellido = apellido;
+        this.rol = rol;
     }
 }

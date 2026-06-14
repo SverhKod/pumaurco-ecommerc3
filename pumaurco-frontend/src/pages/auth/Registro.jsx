@@ -1,19 +1,71 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import logo from '../../assets/img/logo-dorado.png';
+import Modal from '../../components/Modal';
 
 const Registro = () => {
+  const [formData, setFormData] = useState({
+    nombre: '',
+    apellido: '',
+    email: '',
+    password: ''
+  });
+  const [modal, setModal] = useState({ isOpen: false, title: '', message: '', isError: false, redirect: false });
+  const navigate = useNavigate();
+
+  const handleRegistro = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.post('http://localhost:8080/api/auth/registro', formData);
+      setModal({
+        isOpen: true,
+        title: '¡Registro Exitoso!',
+        message: 'Tu cuenta ha sido creada. Ahora puedes iniciar sesión.',
+        isError: false,
+        redirect: true
+      });
+    } catch (error) {
+      console.error("Error en registro", error);
+      setModal({
+        isOpen: true,
+        title: 'Error de Registro',
+        message: 'No se pudo crear la cuenta: ' + (error.response?.data || "Intente de nuevo"),
+        isError: true,
+        redirect: false
+      });
+    }
+  };
+
+  const closeModal = () => {
+    setModal({ ...modal, isOpen: false });
+    if (modal.redirect) {
+      navigate('/login');
+    }
+  };
+
+  const handleChange = (e) => {
+    setFormData({...formData, [e.target.name]: e.target.value});
+  };
+
   return (
     <div className="auth-container">
+      <Modal 
+        isOpen={modal.isOpen} 
+        onClose={closeModal} 
+        title={modal.title} 
+        message={modal.message} 
+        isError={modal.isError} 
+      />
       <Link to="/">
         <img src={logo} alt="Puma Urco Logo" className="auth-logo" style={{ height: '80px' }} />
       </Link>
-      <div className="auth-box large">
+      <form className="auth-box large" onSubmit={handleRegistro}>
         <h2 className="auth-title">Crea una cuenta</h2>
         
         <div className="form-grid">
-          <input type="text" placeholder="Nombre" className="auth-input" />
-          <input type="text" placeholder="Apellido" className="auth-input" />
+          <input type="text" name="nombre" placeholder="Nombre" className="auth-input" onChange={handleChange} required />
+          <input type="text" name="apellido" placeholder="Apellido" className="auth-input" onChange={handleChange} required />
         </div>
         
         <div className="form-group">
@@ -63,14 +115,14 @@ const Registro = () => {
           </div>
         </div>
         
-        <input type="text" placeholder="Celular / Correo" className="auth-input" />
-        <input type="password" placeholder="Contraseña nueva" className="auth-input" />
+        <input type="email" name="email" placeholder="Correo electrónico" className="auth-input" onChange={handleChange} required />
+        <input type="password" name="password" placeholder="Contraseña nueva" className="auth-input" onChange={handleChange} required />
         
-        <button className="auth-btn-primary">Regístrate</button>
+        <button type="submit" className="auth-btn-primary">Regístrate</button>
         <Link to="/login" style={{ width: '100%', display: 'block' }}>
-          <button className="auth-btn-secondary">Regresar</button>
+          <button type="button" className="auth-btn-secondary">Regresar</button>
         </Link>
-      </div>
+      </form>
     </div>
   );
 };

@@ -25,4 +25,8 @@ public class Producto {
     private BigDecimal precio;
 
     private Integer stock;
+
+    private String categoria;
+
+    private String imagen;
 }
